@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Quiz Maker</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#f4f4f4;
+}
+
+header{
+background:#003366;
+color:white;
+padding:15px;
+text-align:center;
+}
+
+nav{
+background:#0055aa;
+display:flex;
+justify-content:center;
+flex-wrap:wrap;
+}
+
+nav button{
+padding:12px 20px;
+margin:5px;
+border:none;
+background:white;
+color:#003366;
+font-weight:bold;
+cursor:pointer;
+border-radius:5px;
+}
+
+.container{
+max-width:900px;
+margin:20px auto;
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,.2);
+}
+
+input,textarea,select{
+width:100%;
+padding:10px;
+margin:10px 0;
+}
+
+button{
+padding:10px 20px;
+cursor:pointer;
+}
+
+.quiz-card{
+background:#eef;
+padding:15px;
+margin:10px 0;
+border-radius:5px;
+}
+
+.option{
+margin:10px 0;
+}
+
+.hide{
+display:none;
+}
+
+#result{
+font-size:22px;
+font-weight:bold;
+color:green;
+}
+
+@media(max-width:600px){
+nav{
+flex-direction:column;
+}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Online Quiz Maker</h1>
+<p>Create and Take Quizzes</p>
+</header>
+
+<nav>
+<button onclick="showHome()">Home</button>
+<button onclick="showCreate()">Create Quiz</button>
+<button onclick="showList()">Quiz List</button>
+</nav>
+
+<div class="container">
+
+<div id="home">
+<h2>Welcome</h2>
+<p>Create your own quizzes and challenge your friends.</p>
+</div>
+
+<div id="create" class="hide">
+<h2>Create Quiz</h2>
+
+<input type="text" id="quizTitle" placeholder="Quiz Title">
+
+<input type="text" id="question" placeholder="Question">
+
+<input type="text" id="o1" placeholder="Option 1">
+
+<input type="text" id="o2" placeholder="Option 2">
+
+<input type="text" id="o3" placeholder="Option 3">
+
+<input type="text" id="o4" placeholder="Option 4">
+
+<select id="correct">
+<option value="0">Correct Option 1</option>
+<option value="1">Correct Option 2</option>
+<option value="2">Correct Option 3</option>
+<option value="3">Correct Option 4</option>
+</select>
+
+<button onclick="saveQuiz()">Save Quiz</button>
+
+<p id="msg"></p>
+
+</div>
+
+<div id="list" class="hide">
+
+<h2>Available Quizzes</h2>
+
+<div id="quizList"></div>
+
+</div>
+
+<div id="takeQuiz" class="hide">
+
+<h2 id="quizName"></h2>
+
+<h3 id="qText"></h3>
+
+<div id="options"></div>
+
+<button onclick="nextQuestion()">Next</button>
+
+</div>
+
+<div id="results" class="hide">
+
+<h2>Quiz Result</h2>
+
+<p id="result"></p>
+
+</div>
+
+</div>
+
+<script>
+
+let quizzes=JSON.parse(localStorage.getItem("quizzes"))||[];
+
+let currentQuiz;
+
+let index=0;
+
+let score=0;
+
+function hideAll(){
+
+document.querySelectorAll(".container>div").forEach(x=>x.classList.add("hide"));
+
+}
+
+function showHome(){
+
+hideAll();
+
+home.classList.remove("hide");
+
+}
+
+function showCreate(){
+
+hideAll();
+
+create.classList.remove("hide");
+
+}
+
+function showList(){
+
+hideAll();
+
+list.classList.remove("hide");
+
+displayQuizzes();
+
+}
+
+function saveQuiz(){
+
+let quiz={
+
+title:quizTitle.value,
+
+questions:[{
+
+question:question.value,
+
+options:[o1.value,o2.value,o3.value,o4.value],
+
+correct:Number(correct.value)
+
+}]
+
+};
+
+quizzes.push(quiz);
+
+localStorage.setItem("quizzes",JSON.stringify(quizzes));
+
+msg.innerHTML="Quiz Saved Successfully";
+
+quizTitle.value="";
+
+question.value="";
+
+o1.value="";
+
+o2.value="";
+
+o3.value="";
+
+o4.value="";
+
+}
+
+function displayQuizzes(){
+
+quizList.innerHTML="";
+
+quizzes.forEach((q,i)=>{
+
+quizList.innerHTML+=`
+
+<div class="quiz-card">
+
+<h3>${q.title}</h3>
+
+<button onclick="startQuiz(${i})">Start Quiz</button>
+
+</div>
+
+`;
+
+});
+
+}
+
+function startQuiz(i){
+
+currentQuiz=quizzes[i];
+
+index=0;
+
+score=0;
+
+hideAll();
+
+takeQuiz.classList.remove("hide");
+
+showQuestion();
+
+}
+
+function showQuestion(){
+
+let q=currentQuiz.questions[index];
+
+quizName.innerHTML=currentQuiz.title;
+
+qText.innerHTML=q.question;
+
+options.innerHTML="";
+
+q.options.forEach((op,i)=>{
+
+options.innerHTML+=`
+
+<div class="option">
+
+<input type="radio" name="ans" value="${i}">
+
+${op}
+
+</div>
+
+`;
+
+});
+
+}
+
+function nextQuestion(){
+
+let ans=document.querySelector("input[name=ans]:checked");
+
+if(ans){
+
+if(Number(ans.value)==currentQuiz.questions[index].correct){
+
+score++;
+
+}
+
+}
+
+index++;
+
+if(index<currentQuiz.questions.length){
+
+showQuestion();
+
+}else{
+
+hideAll();
+
+results.classList.remove("hide");
+
+result.innerHTML="Your Score : "+score+" / "+currentQuiz.questions.length;
+
+}
+
+}
+
+showHome();
+
+</script>
+
+</body>
+</html>
